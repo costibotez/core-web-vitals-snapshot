@@ -92,16 +92,11 @@ export function sentenceFor(reading: MetricReading): string {
 }
 
 /**
- * Overall verdict: any poor metric (live or CrUX) → at-risk; any
- * needs-improvement with no poor → needs-attention; otherwise healthy.
+ * Overall verdict uses each metric's effective status. CrUX takes priority
+ * when available; otherwise the live reading is used.
  */
 export function overallVerdict(metrics: MetricReading[]): OverallVerdict {
-  const statuses = metrics.flatMap((m) => {
-    const s: MetricStatus[] = [];
-    if (m.liveStatus !== "pending") s.push(m.liveStatus);
-    if (m.cruxStatus !== "no-data" && m.cruxStatus !== "pending") s.push(m.cruxStatus);
-    return s;
-  });
+  const statuses = metrics.map(effectiveStatus);
   if (statuses.includes("poor")) return "at-risk";
   if (statuses.includes("needs-improvement")) return "needs-attention";
   return "healthy";
