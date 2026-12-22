@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - name: Require no high or critical runtime dependency advisories
         run: npm audit --omit=dev --audit-level=high
+      - name: Require no high or critical development dependency advisories
+        run: npm audit --audit-level=high
       - name: Report all dependency advisories
         if: always()
         continue-on-error: true
