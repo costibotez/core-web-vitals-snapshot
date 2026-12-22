@@ -22,6 +22,12 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Require no high or critical runtime dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report all dependency advisories
+        if: always()
+        continue-on-error: true
+        run: npm audit --json
       - run: npm test
       - run: npm run build
       - run: npm run test:build
